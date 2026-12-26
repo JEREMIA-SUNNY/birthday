@@ -4,19 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Všetko najlepšie, moja kráľovná</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Quicksand:wght@400;500;600&display=swap&subset=latin-ext" rel="stylesheet">
+<link rel="stylesheet" media="print" onload="this.media='all'"
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap&subset=latin-ext">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap&subset=latin-ext"></noscript>
 <style>
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
   :root{
     --ink:#fff6ec; --rose:#ff7aa8; --gold:#ffd27d; --plum:#160c22;
     --serif:"Playfair Display",ui-serif,Georgia,serif;
-    --sans:"Quicksand",ui-rounded,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --sans:ui-rounded,-apple-system,"Segoe UI",Roboto,system-ui,sans-serif;
   }
   html,body{height:100%}
   body{background:linear-gradient(180deg,#1d0f2c 0%,#160c22 55%,#25102f 100%);
     color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}
+  /* nothing animates unless it is actually on screen */
+  section:not(.vis),section:not(.vis) *,section:not(.vis) *::before,section:not(.vis) *::after{
+    animation-play-state:paused!important}
+  body.away *,body.away *::before,body.away *::after{animation-play-state:paused!important}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -44,7 +49,7 @@
     100%{transform:translateY(112vh) translateX(-16px) rotate(400deg)}}
   #mute{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;z-index:70;
     width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,246,236,.22);
-    background:rgba(22,12,34,.6);backdrop-filter:blur(8px);color:var(--ink);
+    background:rgba(40,22,58,.92);color:var(--ink);
     font-size:1rem;cursor:pointer;display:none;place-items:center}
   #mute.show{display:grid}
 </style>
@@ -223,7 +228,7 @@
       transform-origin:50% 80%;
       transform:translate(-50%,-60%) rotate(var(--rot,0deg));
       z-index:2;animation:bloom-petal var(--bloom-time) cubic-bezier(.2,.9,.2,1) forwards;
-      filter:drop-shadow(0 8px 18px rgba(0,0,0,.35))}
+}
     .flower-stage .petal::before{
       content:"";display:block;width:100%;height:100%;
       border-radius:50% 50% 45% 45%/60% 60% 40% 40%;
@@ -457,18 +462,18 @@ $('#balloons').innerHTML = Array.from({length:6},(_,i)=>{
 }).join('');
 
 /* ---- drifting petals ---- */
-$('#petals').innerHTML = Array.from({length:10},(_,i)=>{
+$('#petals').innerHTML = Array.from({length:7},(_,i)=>{
   const c = PETAL_C[i%PETAL_C.length], s = 9+Math.random()*10;
   return `<div class="pet" style="left:${Math.random()*100}%;width:${s}px;height:${s}px;background:${c};
     animation-duration:${11+Math.random()*12}s;animation-delay:${-Math.random()*20}s"></div>`;
 }).join('');
 
 /* ---- flower garden ---- */
-$('#garden').innerHTML = Array.from({length:11},(_,i)=>{
+$('#garden').innerHTML = Array.from({length:9},(_,i)=>{
   const h = 70+Math.random()*120, c = PETAL_C[i%PETAL_C.length];
   const petals = Array.from({length:6},(_,k)=>
     `<span style="background:linear-gradient(to top,${c},#fff6);transform:rotate(${k*60}deg) translateY(-7px)"></span>`).join('');
-  return `<div class="stem" style="left:${1+i*9.2}%;animation-duration:${2.6+Math.random()*2}s;animation-delay:${-Math.random()*3}s">
+  return `<div class="stem" style="left:${2+i*11.4}%;animation-duration:${2.6+Math.random()*2}s;animation-delay:${-Math.random()*3}s">
       <i style="height:${h}px"></i>
       <span class="leaf" style="bottom:${h*0.35}px"></span>
       <div class="bloom" style="bottom:${h-13}px;transform:translateX(-50%) scale(${(.7+Math.random()*.6).toFixed(2)})">${petals}<b></b></div>
@@ -478,7 +483,7 @@ $('#garden').innerHTML = Array.from({length:11},(_,i)=>{
 /* ---- 3D bouquet ---- */
 $('#bouquet').innerHTML = [[1.25,9,0],[1,8,-18],[.85,7.5,14]].map(([sc,sp,tilt],i)=>{
   const c1 = ['#ff7aa8','#ffb6d3','#e2a9f0'][i], c2 = ['#ffd4e4','#fff0f5','#f6dcff'][i];
-  const n = 8, pw = 30*sc, ph = 46*sc;
+  const n = 6, pw = 32*sc, ph = 46*sc;
   const petals = Array.from({length:n},(_,k)=>
     `<div class="p" style="width:${pw}px;height:${ph}px;margin:${-ph*0.92}px 0 0 ${-pw/2}px;
       background:linear-gradient(to top,${c1},${c2});
@@ -489,28 +494,23 @@ $('#bouquet').innerHTML = [[1.25,9,0],[1,8,-18],[.85,7.5,14]].map(([sc,sp,tilt],
   </div>`;
 }).join('');
 
-/* ---- starfield ---- */
+/* ---- starfield: painted once, no render loop ---- */
 (function(){
-  const c=$('#stars'), x=c.getContext('2d'); let stars=[];
-  function size(){
+  const c=$('#stars'), x=c.getContext('2d');
+  function paint(){
     c.width=innerWidth*devicePixelRatio; c.height=innerHeight*devicePixelRatio;
     x.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
-    stars=Array.from({length:Math.min(55,Math.round(innerWidth*innerHeight/16000))},()=>({
-      x:Math.random()*innerWidth,y:Math.random()*innerHeight,
-      r:Math.random()*1.4+.3,p:Math.random()*6.28,s:Math.random()*.02+.006,
-      c:Math.random()<.5?'#fff6ec':'#ffd27d'}));
-  }
-  let last=0;
-  function draw(now){
-    requestAnimationFrame(draw);
-    if(now-last < 60) return;            // ~16fps is plenty for a twinkle
-    last=now;
-    x.clearRect(0,0,innerWidth,innerHeight);   // the gradient lives in the page background now
-    for(const s of stars){ s.p+=s.s*4; x.globalAlpha=.35+Math.sin(s.p)*.35; x.fillStyle=s.c;
-      x.beginPath(); x.arc(s.x,s.y,s.r,0,7); x.fill(); }
+    x.clearRect(0,0,innerWidth,innerHeight);
+    const n=Math.min(70,Math.round(innerWidth*innerHeight/13000));
+    for(let i=0;i<n;i++){
+      x.globalAlpha=.25+Math.random()*.55;
+      x.fillStyle=Math.random()<.5?'#fff6ec':'#ffd27d';
+      x.beginPath(); x.arc(Math.random()*innerWidth,Math.random()*innerHeight,Math.random()*1.3+.3,0,7); x.fill();
+    }
     x.globalAlpha=1;
   }
-  addEventListener('resize',size); size(); requestAnimationFrame(draw);
+  let t; addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(paint,250);});
+  paint();
 })();
 
 /* ---- confetti ---- */
@@ -600,17 +600,17 @@ cake.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDe
 
 /* ---- photo board: taps only, no gestures ---- */
 const PHOTOS = [
-  {src:'photos/p1.jpg', cap:'ten pohľad ♡',      x:1,  y:2,  w:40, r:-5},
-  {src:'photos/p2.jpg', cap:'moja kráľovná',      x:57, y:0,  w:38, r:4},
-  {src:'photos/p3.jpg', cap:'neodolateľná',       x:30, y:33, w:40, r:2},
-  {src:'photos/p4.jpg', cap:'toto si schovávam',  x:0,  y:47, w:34, r:6},
-  {src:'photos/p5.jpg', cap:'vianočná verzia 🎄', x:63, y:49, w:34, r:-4}
+  {src:'photos/p1.jpg', thumb:'photos/t1.jpg', cap:'ten pohľad ♡',      x:1,  y:2,  w:40, r:-5},
+  {src:'photos/p2.jpg', thumb:'photos/t2.jpg', cap:'moja kráľovná',      x:57, y:0,  w:38, r:4},
+  {src:'photos/p3.jpg', thumb:'photos/t3.jpg', cap:'neodolateľná',       x:30, y:33, w:40, r:2},
+  {src:'photos/p4.jpg', thumb:'photos/t4.jpg', cap:'toto si schovávam',  x:0,  y:47, w:34, r:6},
+  {src:'photos/p5.jpg', thumb:'photos/t5.jpg', cap:'vianočná verzia 🎄', x:63, y:49, w:34, r:-4}
 ];
 $('#board').innerHTML = PHOTOS.map((p,i)=>`
   <figure class="pola" style="--r:${p.r}deg;left:${p.x}%;top:${p.y}%;width:${p.w}%;
           transform:rotate(${p.r}deg);z-index:${i};animation-delay:${-i*1.3}s"
           data-i="${i}" role="button" tabindex="0" aria-label="${p.cap}">
-    <div class="im"><img src="${p.src}" alt="" loading="lazy"></div>
+    <div class="im"><img src="${p.thumb}" alt="" width="360" height="640" loading="lazy" decoding="async"></div>
     <figcaption>${p.cap}</figcaption>
   </figure>`).join('');
 
@@ -629,6 +629,12 @@ $('#lb').addEventListener('click',()=>$('#lb').classList.remove('on'));
 addEventListener('keydown',e=>{ if(e.key==='Escape') $('#lb').classList.remove('on'); });
 
 /* ---- reveal on scroll ---- */
+// resume animations a little before a section arrives, pause them once it leaves
+const vis=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('vis',e.isIntersecting)),
+  {rootMargin:'35% 0px'});
+document.querySelectorAll('section').forEach(s=>vis.observe(s));
+document.addEventListener('visibilitychange',()=>document.body.classList.toggle('away',document.hidden));
+
 const io=new IntersectionObserver(es=>{
   es.forEach(e=>{
     if(e.isIntersecting){
